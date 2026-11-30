@@ -5,25 +5,13 @@ import { ObjectId } from "mongodb";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { ActionState } from "@/lib/action-state";
+import { signupSchema } from "@/lib/auth-validation";
 import { errorState } from "@/lib/action-state";
 import { getCollections } from "@/lib/db";
 import { PARTNER_COLORS } from "@/lib/constants";
 import { createSession, destroySession } from "@/lib/session";
 import type { UserDoc } from "@/lib/types";
 import { validationErrors, isDuplicateKeyError, formString } from "@/lib/validation";
-
-const signupSchema = z.object({
-  name: z.string().trim().min(2, "Tell us your name.").max(40, "That name is a little too long."),
-  email: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .pipe(z.email("Enter a valid email address.")),
-  password: z
-    .string()
-    .min(8, "Use at least 8 characters.")
-    .max(72, "Keep your password under 72 characters."),
-});
 
 const loginSchema = z.object({
   email: z

@@ -135,7 +135,12 @@ export function SignupForm() {
           </div>
         </Field>
 
-        <Field label="Email" htmlFor="email" error={state.fieldErrors?.email}>
+        <Field
+          label="Email"
+          htmlFor="email"
+          error={state.fieldErrors?.email}
+          hint="Enter a valid email address."
+        >
           <div className="relative">
             <IconWrap>
               <Mail size={15} />
@@ -157,7 +162,7 @@ export function SignupForm() {
           label="Password"
           htmlFor="password"
           error={state.fieldErrors?.password}
-          hint="At least 8 characters."
+          hint="8 to 72 characters, one uppercase letter, and one special character."
         >
           <div className="relative">
             <IconWrap>
@@ -170,6 +175,7 @@ export function SignupForm() {
               placeholder="Create a password"
               autoComplete="new-password"
               minLength={8}
+              maxLength={72}
               required
               hasError={Boolean(state.fieldErrors?.password)}
               className="pl-10 pr-11"
