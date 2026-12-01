@@ -1,5 +1,11 @@
 import { MongoClient, type Db, type WithoutId } from "mongodb";
-import type { BudgetDoc, HouseholdDoc, TransactionDoc, UserDoc } from "./types";
+import type {
+  BudgetDoc,
+  HouseholdDoc,
+  RecurringRuleDoc,
+  TransactionDoc,
+  UserDoc,
+} from "./types";
 
 const globalForMongo = globalThis as unknown as {
   tandemMongoClient?: Promise<MongoClient>;
@@ -45,6 +51,18 @@ async function ensureIndexes(db: Db) {
     db
       .collection<WithoutId<BudgetDoc>>("budgets")
       .createIndex({ householdId: 1, category: 1 }, { unique: true }),
+    db
+      .collection<WithoutId<TransactionDoc>>("transactions")
+      .createIndex(
+        { householdId: 1, recurringId: 1, recurringDueDate: 1 },
+        { unique: true, partialFilterExpression: { recurringId: { $exists: true } } },
+      ),
+    db
+      .collection<WithoutId<RecurringRuleDoc>>("recurringRules")
+      .createIndex({ householdId: 1, isActive: 1, nextDueDate: 1 }),
+    db
+      .collection<WithoutId<RecurringRuleDoc>>("recurringRules")
+      .createIndex({ householdId: 1, createdAt: -1 }),
   ]);
 }
 
@@ -67,5 +85,6 @@ export async function getCollections() {
     households: db.collection<HouseholdDoc>("households"),
     transactions: db.collection<TransactionDoc>("transactions"),
     budgets: db.collection<BudgetDoc>("budgets"),
+    recurringRules: db.collection<RecurringRuleDoc>("recurringRules"),
   };
 }

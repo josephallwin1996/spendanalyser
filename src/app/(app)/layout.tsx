@@ -1,6 +1,7 @@
 import { requireHousehold } from "@/lib/auth";
 import { MobileNav, Sidebar } from "@/components/app-shell/navigation";
 import { MobileTopBar } from "@/components/app-shell/mobile-top-bar";
+import { RecurringSync } from "@/components/recurring/recurring-sync";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, household, members } = await requireHousehold();
@@ -14,7 +15,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </div>
 
       <Sidebar user={user} household={household} members={members} />
-
+      <RecurringSync householdId={household.id} />
+ 
       <div className="relative z-10 lg:pl-[268px]">
         <MobileTopBar user={user} />
         <main className="mx-auto w-full max-w-[1380px] px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10">

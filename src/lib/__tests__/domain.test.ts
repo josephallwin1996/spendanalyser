@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import { summarizeBudgets, summarizeMonth } from "../analytics";
 import { resolveCategory } from "../categories";
 import { parseTransactionsCsv } from "../csv";
-import { daysInMonth, isValidISODate, shiftMonth } from "../dates";
+import { daysInMonth, greeting, isValidISODate, shiftMonth } from "../dates";
 import type { Budget, PublicUser, Transaction } from "../types";
 
 const alice: PublicUser = {
@@ -86,5 +86,12 @@ describe("dates", () => {
     assert.equal(isValidISODate("2024-02-29"), true);
     assert.equal(daysInMonth("2026-02"), 28);
     assert.equal(shiftMonth("2026-01", -1), "2025-12");
+  });
+
+  it("chooses the greeting using the IST hour", () => {
+    assert.equal(greeting(new Date("2026-01-01T23:29:00Z")), "Working late");
+    assert.equal(greeting(new Date("2026-01-01T23:30:00Z")), "Good morning");
+    assert.equal(greeting(new Date("2026-01-01T06:30:00Z")), "Good afternoon");
+    assert.equal(greeting(new Date("2026-01-01T11:30:00Z")), "Good evening");
   });
 });

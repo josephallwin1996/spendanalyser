@@ -19,6 +19,12 @@ const DAY_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Frida
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
+const IST_HOUR_FORMATTER = new Intl.DateTimeFormat("en-US", {
+  hour: "numeric",
+  hourCycle: "h23",
+  timeZone: "Asia/Kolkata",
+});
+
 export function toISODate(date: Date) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
@@ -169,8 +175,8 @@ export function monthOptions(count = 18, end = currentMonthKey()) {
     .map((key) => ({ key, label: monthLabel(key) }));
 }
 
-export function greeting() {
-  const hour = new Date().getHours();
+export function greeting(date = new Date()) {
+  const hour = Number(IST_HOUR_FORMATTER.format(date));
   if (hour < 5) return "Working late";
   if (hour < 12) return "Good morning";
   if (hour < 17) return "Good afternoon";

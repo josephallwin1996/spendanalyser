@@ -7,6 +7,7 @@ import {
   BarChart3,
   Home,
   LogOut,
+  Repeat,
   Settings,
   Target,
   type LucideIcon,
@@ -20,6 +21,7 @@ import { cn } from "@/lib/utils";
 const NAV_ITEMS: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/dashboard", label: "Overview", icon: Home },
   { href: "/transactions", label: "Transactions", icon: ArrowLeftRight },
+  { href: "/recurring", label: "Recurring", icon: Repeat },
   { href: "/budgets", label: "Budgets", icon: Target },
   { href: "/insights", label: "Insights", icon: BarChart3 },
 ];
@@ -146,7 +148,7 @@ export function Sidebar({
 
 export function MobileNav() {
   const pathname = usePathname();
-  const items = [...NAV_ITEMS, { href: "/settings", label: "Settings", icon: Settings }];
+  const items = NAV_ITEMS;
 
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.07] bg-[#0a0b0e]/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">

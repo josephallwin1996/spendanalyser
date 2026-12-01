@@ -2,6 +2,15 @@ import type { ObjectId } from "mongodb";
 
 export type TxType = "expense" | "income";
 export type PaidBy = ObjectId | "joint";
+export type TransactionSource = "manual" | "import" | "recurring";
+export type RecurrenceUnit = "week" | "month" | "year";
+
+export type RecurringFrequency = {
+  unit: RecurrenceUnit;
+  interval: number;
+};
+
+export type RecurringFrequencyKey = "weekly" | "fortnightly" | "monthly" | "quarterly" | "yearly";
 
 export type UserDoc = {
   _id: ObjectId;
@@ -32,6 +41,9 @@ export type TransactionDoc = {
   createdBy: ObjectId;
   date: string;
   notes?: string;
+  source?: TransactionSource;
+  recurringId?: ObjectId;
+  recurringDueDate?: string;
   createdAt: Date;
 };
 
@@ -40,6 +52,27 @@ export type BudgetDoc = {
   householdId: ObjectId;
   category: string;
   amount: number;
+  updatedAt: Date;
+};
+
+export type RecurringRuleDoc = {
+  _id: ObjectId;
+  householdId: ObjectId;
+  description: string;
+  amount: number;
+  type: TxType;
+  category: string;
+  paidBy: PaidBy;
+  notes?: string;
+  frequency: RecurringFrequency;
+  startDate: string;
+  endDate?: string;
+  nextOccurrenceIndex: number;
+  nextDueDate: string;
+  autoPost: boolean;
+  isActive: boolean;
+  createdBy: ObjectId;
+  createdAt: Date;
   updatedAt: Date;
 };
 
@@ -71,6 +104,9 @@ export type Transaction = {
   createdBy: string;
   date: string;
   notes?: string;
+  source?: TransactionSource;
+  recurringId?: string;
+  recurringDueDate?: string;
   createdAt: string;
 };
 
@@ -78,6 +114,40 @@ export type Budget = {
   id: string;
   category: string;
   amount: number;
+};
+
+export type RecurringRule = {
+  id: string;
+  description: string;
+  amount: number;
+  type: TxType;
+  category: string;
+  paidBy: string; // member id or "joint"
+  notes?: string;
+  frequency: RecurringFrequency;
+  startDate: string;
+  endDate?: string;
+  nextOccurrenceIndex: number;
+  nextDueDate: string;
+  autoPost: boolean;
+  isActive: boolean;
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type UpcomingBill = {
+  ruleId: string;
+  description: string;
+  amount: number;
+  type: TxType;
+  category: string;
+  paidBy: string;
+  notes?: string;
+  frequency: RecurringFrequency;
+  autoPost: boolean;
+  dueDate: string;
+  occurrenceIndex: number;
 };
 
 export type ImportRow = {

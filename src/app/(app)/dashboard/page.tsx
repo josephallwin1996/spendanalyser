@@ -5,6 +5,7 @@ import { RecentActivityCard, WhoPaidCard } from "@/components/dashboard/activity
 import { DeltaChip, MetricCard } from "@/components/dashboard/metric-card";
 import { BudgetPulseCard, CategoryCard } from "@/components/dashboard/overview-cards";
 import { SpendTrendChart } from "@/components/dashboard/spend-trend-chart";
+import { UpcomingBillsCard } from "@/components/recurring/upcoming-bills-card";
 import { AddTransactionButton } from "@/components/transactions/transaction-dialog";
 import { Card } from "@/components/ui/card";
 import { MonthSwitcher } from "@/components/ui/month-switcher";
@@ -14,8 +15,8 @@ import {
   summarizeMonth,
 } from "@/lib/analytics";
 import { requireHousehold } from "@/lib/auth";
-import { currentMonthKey, greeting, isValidMonth, monthLabel, shiftMonth } from "@/lib/dates";
-import { getBudgets, getTransactionsForMonth } from "@/lib/data";
+import { currentMonthKey, greeting, isValidMonth, monthLabel, shiftMonth, todayISO } from "@/lib/dates";
+import { getBudgets, getTransactionsForMonth, getUpcomingBills } from "@/lib/data";
 import { firstName, formatMoney, formatPercent } from "@/lib/format";
 
 export const metadata: Metadata = {
@@ -35,10 +36,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
   const month = monthParam && isValidMonth(monthParam) ? monthParam : currentMonthKey();
   const previousMonth = shiftMonth(month, -1);
 
-  const [transactions, previousTransactions, budgets] = await Promise.all([
+  const [transactions, previousTransactions, budgets, upcomingBills] = await Promise.all([
     getTransactionsForMonth(household.id, month),
     getTransactionsForMonth(household.id, previousMonth),
     getBudgets(household.id),
+    getUpcomingBills(household.id, todayISO(), 30),
   ]);
 
   const summary = summarizeMonth(transactions, month, members);
@@ -184,7 +186,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
       </div>
 
       <div className="mt-3 grid gap-3 lg:grid-cols-12 lg:gap-4">
-        <Card className="animate-rise stagger-2 p-5 lg:col-span-12">
+        <Card className="animate-rise stagger-2 h-full p-5 lg:col-span-7">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="text-[10.5px] font-medium uppercase tracking-[0.15em] text-muted">Spending pace</p>
@@ -225,6 +227,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
             </span>
           </div>
         </Card>
+        <div className="lg:col-span-5">
+          <UpcomingBillsCard
+            bills={upcomingBills}
+            members={members}
+            currency={household.currency}
+          />
+        </div>
       </div>
 
       <div className="mt-3 grid gap-3 lg:grid-cols-12 lg:gap-4">

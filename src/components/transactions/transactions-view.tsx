@@ -8,6 +8,7 @@ import {
   Pencil,
   Plus,
   ReceiptText,
+  Repeat,
   Search,
   SlidersHorizontal,
   StickyNote,
@@ -349,6 +350,15 @@ export function TransactionsView({
                           <span className="truncate">
                             {transaction.paidBy === currentUserId ? "You" : firstName(payer)}
                           </span>
+                          {transaction.recurringId || transaction.source === "recurring" ? (
+                            <>
+                              <span className="text-white/20">-</span>
+                              <span className="inline-flex items-center gap-1 rounded-full border border-brand/15 bg-brand/[0.06] px-1.5 py-0.5 text-[9px] font-medium text-brand">
+                                <Repeat size={9} />
+                                Recurring
+                              </span>
+                            </>
+                          ) : null}
                           {transaction.notes ? (
                             <>
                               <span className="text-white/20">·</span>
